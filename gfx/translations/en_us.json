@@ -44,6 +44,7 @@
   "ui.loading.extensions": "Loading Extensions",
   "ui.loading.caching": "Caching images",
   "ui.loading.finish": "Finishing up!",
+  "ui.popup.newPatchAvailable": "A new version of Scratch Everywhere is now Available. Would you like to update to the new verison?",
   "ui.popup.extensions": "Warning! This project contains Native Extensions. Native Extensions have full access to your device.",
   "ui.popup.bytecodeCacheTooNew": "This unpacked project is from a newer version of Scratch Everywhere!, please unpack it again or use the non-unpacked version.",
   "version.prefix.beta": "Beta Build",

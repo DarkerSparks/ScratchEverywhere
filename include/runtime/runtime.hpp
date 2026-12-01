@@ -116,6 +116,10 @@ class SE_EXPORT Scratch {
     static bool forceRedraw;
     static bool warpTimer;
 
+    #ifdef ENABLE_CLOUDVARS
+    static bool isNewPatchAvailable;
+    #endif
+
 #if defined(__NDS__) || defined(GAMECUBE) || defined(__PSP__)
     constexpr static bool bitmapHalfQuality = true;
 #else

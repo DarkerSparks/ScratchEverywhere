@@ -7,6 +7,7 @@
 enum class PopupType : uint8_t {
     ACCEPT_OR_CANCEL,
     ACKNOWLEDGE,
+    UPDATE_OR_CONT,
 };
 
 class SE_EXPORT PopupMenu : public Menu {

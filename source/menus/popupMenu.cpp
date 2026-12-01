@@ -17,16 +17,32 @@ void PopupMenu::init() {
     textObj = new MenuText(text, 0, 0);
     textObj->scale = 0.75f;
 
-    if (type == PopupType::ACCEPT_OR_CANCEL) {
-        ButtonObject *acceptButton = new ButtonObject("Accept", "gfx/menu/genericButton.svg", 200, 120, "gfx/menu/Ubuntu-Bold");
-        ButtonObject *cancelButton = new ButtonObject("Cancel", "gfx/menu/genericButton.svg", 200, 160, "gfx/menu/Ubuntu-Bold");
+    auto createButton = [&](std::string name, std::string buttonPath, int xPos, int yPos, std::string fontPath) {
+        ButtonObject *button = new ButtonObject(name, buttonPath, xPos, yPos, fontPath);
+        buttons.push_back(button);
+    };
 
-        buttons.push_back(acceptButton);
-        buttons.push_back(cancelButton);
-    } else if (type == PopupType::ACKNOWLEDGE) {
-        ButtonObject *okButton = new ButtonObject("OK", "gfx/menu/genericButton.svg", 200, 160, "gfx/menu/Ubuntu-Bold");
-        buttons.push_back(okButton);
-    }
+    switch(type) {
+    case PopupType::ACCEPT_OR_CANCEL:
+        {
+            createButton("Accept", "gfx/menu/genericButton.svg", 200, 120, "gfx/menu/Ubuntu-Bold");
+            createButton("Cancel", "gfx/menu/genericButton.svg", 200, 160, "gfx/menu/Ubuntu-Bold");
+        }
+        break;
+    case PopupType::ACKNOWLEDGE:
+        {
+            createButton("OK", "gfx/menu/genericButton.svg", 200, 160, "gfx/menu/Ubuntu-Bold");
+        }
+        break;
+    case PopupType::UPDATE_OR_CONT:
+        {
+            Input::applyControls();
+            createButton("Update", "gfx/menu/genericButton.svg", 200, 120, "gfx/menu/Ubuntu-Bold");
+            createButton("Continue", "gfx/menu/genericButton.svg", 200, 160, "gfx/menu/Ubuntu-Bold");
+        }
+        break;
+
+    };
 
     control = new ControlObject();
 
@@ -48,7 +64,9 @@ void PopupMenu::render() {
     Input::getInput();
     control->input();
 
-    if (type == PopupType::ACCEPT_OR_CANCEL) {
+    switch(type) {
+    case PopupType::UPDATE_OR_CONT:
+    case PopupType::ACCEPT_OR_CANCEL:
         // accept
         if (buttons[0]->isPressed()) {
             accepted = 1;
@@ -59,12 +77,14 @@ void PopupMenu::render() {
             accepted = 0;
             return;
         }
-    } else if (type == PopupType::ACKNOWLEDGE) {
+        break;
+    case PopupType::ACKNOWLEDGE:
         if (buttons[0]->isPressed()) {
             accepted = 1;
             return;
         }
-    }
+        break;
+    };
 
     Render::beginFrame(0, 88, 58, 88);
     Render::beginFrame(1, 88, 58, 88);

@@ -39,6 +39,11 @@
 #ifdef ENABLE_MENU
 #include <pauseMenu.hpp>
 #include <popupMenu.hpp>
+
+#ifdef ENABLE_CLOUDVARS
+#include <updateMenu.hpp>
+#endif
+
 #endif
 
 #ifdef ENABLE_INSPECTOR
@@ -91,6 +96,11 @@ bool Scratch::accurateCollision = true;
 bool Scratch::debugVars = false;
 bool Scratch::sb3InRam = true;
 bool Scratch::warpTimer = true;
+
+#ifdef ENABLE_CLOUDVARS
+bool Scratch::isNewPatchAvailable = true;
+#endif
+
 #if defined(__NDS__) || defined(GAMECUBE) || defined(__PSP__)
 bool Scratch::useBytecode = false;
 #else
@@ -138,6 +148,30 @@ bool Scratch::initializeRuntime() {
     if (!SoundPlayer::init()) {
         Log::logCritical("Failed to initialize audio.", false);
         return false;
+    }
+#endif
+
+#ifdef ENABLE_MENU && ENABLE_CLOUDVARS    
+    if (isNewPatchAvailable) {
+        PopupMenu* popupMenu = new PopupMenu(PopupType::UPDATE_OR_CONT, TranslationManager::getTranslation("ui.popup.newPatchAvailable"));
+        MenuManager::changeMenu(popupMenu);
+        while (Render::appShouldRun() && popupMenu->accepted == -1) {
+            MenuManager::render();
+        }
+        popupMenu->cleanup();
+        if (popupMenu->accepted == 1) {
+            // Download Patch
+            UpdateMenu* updateMenu = new UpdateMenu();
+            MenuManager::changeMenu(updateMenu);
+            while (Render::appShouldRun && updateMenu->finishedUpdating != true) {
+                MenuManager::render();
+            }
+            updateMenu->cleanup();
+            
+            Log::log("Downloading Future Patch!. (Not actually, Just a test)");
+            cleanupScratchProject();
+            return false;
+        }
     }
 #endif
     return true;
